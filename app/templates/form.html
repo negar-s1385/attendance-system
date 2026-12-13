@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+    <section>
+        <form method="post">
+            {{ form.hidden_tag() }}
+            {% if form.errors %}
+                <aside>
+                    مقدار فیلدهای مشخص‌شده را بررسی کنید.
+                </aside>
+            {% endif %}
+            <div class="fields">
+                {% for f in form if f.type!='CSRFTokenField' %}
+                    <div class="{{'wrong' if f.errors}}">
+                        {{ f.label }} {{ f() }}
+                        {% if f.errors %}
+                            <small>مقدار نامعتبر</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <p>{{ hint }}</p>
+            <button>{{ submit or 'ذخیره' }}</button>
+        </form>
+    </section>
+    {% include "listing.html" %}
+{% endblock %}

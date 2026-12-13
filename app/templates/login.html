@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="/static/style.css">
+        <title>ورود | هم‌زمان</title>
+    </head>
+    <body class="login">
+        <main>
+            <div class="art">
+                <img src="/static/office.svg" alt="">
+                <h2>زمانِ کار، روشن و دقیق</h2>
+                <p>ثبت تردد، برنامهٔ شیفت‌ها و گزارش کارکرد در یک جا</p>
+            </div>
+            <div class="access">
+                <form method="post">
+                    <div class="brand">
+                        <i>
+                        </i>هم‌زمان
+                    </div>
+                    <h1>ورود به سامانه</h1>
+                    <p>نام کاربری و رمز عبور خود را وارد کنید.</p>
+                    {{ form.hidden_tag() }}
+                    {% for msg in get_flashed_messages() %}
+                        <aside>
+                            {{ msg }}
+                        </aside>
+                    {% endfor %}
+                    {% if form.errors %}
+                        <aside>
+                            اطلاعات ورود را کامل کنید.
+                        </aside>
+                    {% endif %}
+                    <label>نام کاربری{{ form.username(autocomplete='username',dir='ltr',placeholder='نام کاربری') }}</label>
+                    <label>
+                        رمز عبور<span class="pass">
+                        {{ form.password(autocomplete='current-password',dir='ltr',placeholder='رمز عبور') }}<button type="button"
+                                                                                                                     id="eye"
+                                                                                                                     aria-label="نمایش رمز عبور">
+                        <svg width="21"
+                             height="21"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7">
+                            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        </button>
+                        </span>
+                    </label>
+                    <button class="enter">
+                        ورود به حساب <span>←</span>
+                    </button>
+                </form>
+            </div>
+        </main>
+        <script src="/static/app.js"></script>
+    </body>
+</html>

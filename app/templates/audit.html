@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+    {% include "listing.html" %}
+    {% if page.has_prev %}
+        <a href="?page={{ page.prev_num }}">جدیدتر</a>
+    {% endif %}
+    {% if page.has_next %}
+        <a href="?page={{ page.next_num }}">قدیمی‌تر</a>
+    {% endif %}
+{% endblock %}

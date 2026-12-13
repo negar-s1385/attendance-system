@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+    {% if not current_user.admin %}
+        <section>
+            <h2>درخواست جدید</h2>
+            <form method="post">
+                {{ form.hidden_tag() }}
+                <div class="fields">
+                    {% for f in form if f.type!='CSRFTokenField' %}
+                        <label>{{ f.label.text }}{{ f() }}</label>
+                    {% endfor %}
+                </div>
+                <p>برای شیفت شب تاریخ شروع شیفت را وارد کنید. اگر هر دو تردد فراموش شده، ابتدا اصلاح ورود را پیگیری کنید.</p>
+                <button>ارسال درخواست</button>
+            </form>
+        </section>
+    {% endif %}
+    {% for c in items %}
+        <section>
+            <div class="row">
+                <h2>{{ c.employee.name }} · {{ c.day|jalali }} · {{'ورود' if c.kind=='arrival' else 'خروج'}}</h2>
+                <b>{{{'Pending':'در انتظار بررسی','Approved':'تأیید شده','Rejected':'رد شده'}[c.status]}}</b>
+            </div>
+            <p>زمان قبلی: {{ c.previous|clock }} · پیشنهاد: {{ c.proposed|jalali }} ساعت {{ c.proposed|clock }}</p>
+            <div>دلیل: {{ c.reason }}</div>
+            {% if c.decision %}
+                <p>پاسخ مدیر: {{ c.decision }}</p>
+            {% endif %}
+            {% if current_user.admin and c.status=="Pending" %}
+                <form method="post" action="/corrections/{{ c.id }}">
+                    {{ form.hidden_tag() }}<label>توضیح مدیر (برای رد الزامی)<textarea maxlength="500" name="decision">
+</textarea>
+                    </label>
+                    <button name="status" value="Approved">تأیید</button>
+                    <button class="soft" name="status" value="Rejected">رد درخواست</button>
+                </form>
+            {% endif %}
+        </section>
+    {% else %}
+        <section>
+            درخواستی وجود ندارد.
+        </section>
+    {% endfor %}
+{% endblock %}

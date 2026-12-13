@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="stats">
+        {% for label,n in counts.items() %}
+            <section>
+                {{ label }}<strong> {{ n }}</strong>
+                <progress value="{{ n }}" max="{{[counts['کل کارکنان'],n,1]|max}}">
+                </progress>
+            </section>
+        {% endfor %}
+    </div>
+    <div class="actions">
+        <a class="button" href="/employees">+ افزودن کارمند</a>
+        <a href="/shifts">تعریف شیفت</a>
+        <a href="/assign">تخصیص گروهی</a>
+        <a href="/corrections">بررسی درخواست‌ها</a>
+    </div>
+    <h2>وضعیت شیفت‌های امروز</h2>
+    {% include "listing.html" %}
+    <section>
+        <h2>آخرین ترددهای مکانی</h2>
+        {% for p in events %}
+            <div class="row">
+                <span>{{ names[p.attendance.employee_id] }} · {{'ورود' if p.kind=='arrival' else 'خروج'}}</span>
+                <span>{{ p.location.name }} · {{ p.at|jalali }} · {{ p.at|clock }}</span>
+            </div>
+        {% else %}
+            <p>هنوز ترددی ثبت نشده است.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

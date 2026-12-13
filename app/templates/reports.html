@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %} <section class="filters"> <form> <div class="fields"> <label>دوره<select name="period" id="period">
+    {% for k,v in [('day','امروز'),('week','هفته جاری'),('month','ماه جاری'),('custom','بازه دلخواه')] %}
+        <option value="{{ k }}" {{'selected' if k==period}}>{{ v }}</option>
+    {% endfor %}
+    </select>
+    </label>
+    <label>
+        از تاریخ<input type="date" name="start" value="{{ start }}">
+    </label>
+    <label>
+        تا تاریخ<input type="date" name="end" value="{{ end }}">
+    </label>
+    {% if current_user.admin %}
+        <label>
+            نام کارمند<input name="name" value="{{ q.name }}">
+        </label>
+        <label>
+            کد پرسنلی<input name="code" value="{{ q.code }}">
+        </label>
+        <label>
+            شیفت<select name="shift">
+            <option value="">همه</option>
+            {% for s in shifts %}
+                <option value="{{ s.id }}" {{'selected' if s.id|string==q.shift}}>{{ s.name }}</option>
+            {% endfor %}
+            </select>
+        </label>
+    {% endif %} <label>وضعیت<select name="status">
+        <option value="">همه</option>
+        {% for s in statuses %}
+            <option {{'selected' if q.status==s}}>{{ s }}</option>
+        {% endfor %}
+        </select>
+    </label>
+    <label>
+        تأخیر<select name="late">
+        <option value="">همه</option>
+        <option value="1" {{'selected' if q.late=='1'}}>دارد</option>
+        <option value="0" {{'selected' if q.late=='0'}}>ندارد</option>
+        </select>
+    </label>
+    </div>
+    <div class="actions">
+        <button>نمایش گزارش</button>
+        <button class="soft" name="format" value="xlsx">Excel</button>
+        <button class="soft" name="format" value="csv">CSV</button>
+        <button class="soft" type="button" id="print">چاپ</button>
+    </div>
+    </form>
+    </section>
+    <h2>از {{ start|jalali }} تا {{ end|jalali }}</h2>
+    {% include "stats.html" %}
+    {% include "listing.html" %}
+    <p>زمان‌ها به صورت ساعت:دقیقه هستند. ‎(+1) یعنی روز بعد و ‎(-1) یعنی روز قبل.</p>
+{% endblock %}

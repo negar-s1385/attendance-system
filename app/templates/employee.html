@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="pair">
+        <section class="hero">
+            <div class="row">
+                <b>شیفت {{ s.name if s else 'تعیین نشده' }}</b>
+                <span>{{ day|jalali }}</span>
+            </div>
+            <strong>{{ s.start|clock }} – {{ s.end|clock }}</strong>
+            <h2>{{ status }}</h2>
+            <div>ورود {{ r.arrival|clock if r else '—' }} · خروج {{ r.departure|clock if r else '—' }} · تأخیر {{ r.late if r else 0 }} دقیقه</div>
+            <p>کارکرد {{ r.worked|duration if r else '—' }} · اضافه‌کاری {{ r.extra|duration if r else '—' }}</p>
+        </section>
+        <section>
+            <h2>ثبت تردد</h2>
+            {% if s and places and (not r or not r.departure) %}
+                <form method="post" action="/punch" id="gps">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="kind" value="{{'departure' if r else 'arrival'}}">
+                    <label>
+                        محل کار<select name="location">
+                        {% for p in places %}
+                            <option value="{{ p.id }}">{{ p.name }} · شعاع {{ p.radius }} متر</option>
+                        {% endfor %}
+                        </select>
+                    </label>
+                    <p role="status" id="notice">موقعیت مکانی هنگام ثبت دریافت می‌شود.</p>
+                    <button>ثبت {{'خروج' if r else 'ورود'}}</button>
+                </form>
+            {% else %}
+                <p>{{'تردد این شیفت کامل است.' if r and r.departure else 'برای ثبت تردد به شیفت و محل فعال نیاز دارید.'}}</p>
+            {% endif %}
+            {% if r %}
+                {% for point in r.punches %}
+                    <p>موقعیت {{'ورود' if point.kind=='arrival' else 'خروج'}} · {{ point.location.name }} · دقت {{ point.accuracy|round(1) }} متر</p>
+                {% endfor %}
+                {% if r.corrected %}
+                    <p>اصلاح دستی تأیید شده است. موقعیت‌ها مربوط به ثبت اولیه هستند.</p>
+                {% endif %}
+            {% endif %}
+            <p>
+                <a href="/corrections">درخواست اصلاح · {{ pending }} در انتظار</a>
+            </p>
+        </section>
+    </div>
+    <h2>کارکرد ماه جاری</h2>
+    {% include "stats.html" %}
+    <h2>سوابق اخیر</h2>
+    {% include "listing.html" %}
+{% endblock %}

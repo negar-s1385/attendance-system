@@ -1,0 +1,33 @@
+{% if headers %}
+    <section>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        {% for h in headers %}
+                            <th>{{ h }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for values,url in rows %}
+                        <tr>
+                            {% for v in values %}
+                                <td>{{ v }}</td>
+                            {% endfor %}
+                            {% if url %}
+                                <td>
+                                    <a href="{{ url }}">ویرایش</a>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ headers|length }}">هنوز موردی ثبت نشده است.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}
