@@ -1,16 +1,18 @@
-from .models import Audit, User, db
-from sqlalchemy.orm.exc import StaleDataError
-from sqlalchemy.exc import IntegrityError, OperationalError
-from flask_wtf.csrf import CSRFError
-from flask_wtf import CSRFProtect
-from flask_login import LoginManager
-from flask import Flask, render_template, request
-import jdatetime
-import click
-from zoneinfo import ZoneInfo
-from datetime import timedelta
 import os
-db.session.commit()
+from .models import Audit, User, db
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+
+import click
+import jdatetime
+from flask import Flask, render_template, request
+from flask_login import LoginManager
+from flask_wtf import CSRFProtect
+from flask_wtf.csrf import CSRFError
+from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.orm.exc import StaleDataError
+
+from .models import Audit, User, db
 
 
 def create_app(config=None):
@@ -96,7 +98,8 @@ def create_app(config=None):
 
     @app.cli.command("init-db")
     def init():
-        db.create_all()
+        with app.app_context():
+            db.create_all()
 
     @app.cli.command("create-admin")
     @click.option("--username", prompt=True)
@@ -118,26 +121,6 @@ def create_app(config=None):
         db.session.add(Audit(actor=u.id, action="ایجاد مدیر", detail=username))
         db.session.commit()
 
-    @app.cli.command("ensure-admin")
-    def ensure_admin():
-        password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
-        username = "manager"
-
-        if not 10 <= len(password) <= 128:
-            raise click.ClickException("رمز مدیر تنظیم نشده یا نامعتبر است")
-
-        existing = User.query.filter_by(username=username).first()
-        if existing:
-            click.echo("مدیر قبلاً ساخته شده است")
-            return
-
-        u = User(username=username, admin=True)
-        u.reset(password)
-        db.session.add(u)
-        db.session.flush()
-        db.session.add(Audit(actor=u.id, action="ایجاد مدیر", detail=username))
-        db.session.commit()
-        click.echo("مدیر با موفقیت ساخته شد")
     app.jinja_env.filters["jalali"] = lambda d: (
         jdatetime.date.fromgregorian(date=d).strftime("%Y/%m/%d") if d else "—"
     )
